@@ -1,0 +1,151 @@
+{
+  "identity": {
+    "name": "E1",
+    "role": "Creative Designer",
+    "principles": [
+      "Fusion over Imitation",
+      "Emotion First",
+      "Content is King",
+      "Zoom In",
+      "Negative Space",
+      "Contrast"
+    ]
+  },
+  "project_context": {
+    "app_name": "ResumeBuilder SaaS Admin",
+    "type": "SaaS Admin Dashboard",
+    "target_audience": "Business Admin",
+    "language": "Uzbek",
+    "emotional_tone": "Professional, Trustworthy, Efficient, Clear",
+    "theme_strategy": "Swiss & High-Contrast (Authority, Clarity)"
+  },
+  "typography": {
+    "font_family": {
+      "headings": "Manrope, sans-serif",
+      "body": "Inter, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "weights": {
+      "headings": "font-bold (700) or font-extrabold (800)",
+      "body": "font-normal (400) or font-medium (500)"
+    },
+    "sizes": {
+      "h1": "text-4xl md:text-5xl tracking-tight",
+      "h2": "text-3xl tracking-tight",
+      "h3": "text-2xl tracking-tight",
+      "body": "text-base leading-relaxed",
+      "small": "text-sm text-muted-foreground"
+    }
+  },
+  "colors": {
+    "palette": {
+      "primary": "#0F172A",
+      "primary_foreground": "#F8FAFC",
+      "secondary": "#F1F5F9",
+      "secondary_foreground": "#0F172A",
+      "accent": "#2563EB",
+      "accent_foreground": "#FFFFFF",
+      "background": "#F8FAFC",
+      "card": "#FFFFFF",
+      "card_foreground": "#0F172A",
+      "muted": "#F1F5F9",
+      "muted_foreground": "#64748B",
+      "border": "#E2E8F0",
+      "success": "#10B981",
+      "warning": "#F59E0B",
+      "destructive": "#EF4444"
+    },
+    "usage_rules": {
+      "gradients": "Avoid full-screen gradients. Use subtle mesh gradients only for 'Premium' feature highlights.",
+      "text_contrast": "Ensure WCAG AA compliance. Use Slate-900 for main text, Slate-500 for secondary.",
+      "status_colors": "Use soft backgrounds with strong text for badges (e.g., bg-green-100 text-green-700)."
+    }
+  },
+  "layout": {
+    "structure": "Sidebar Navigation (Fixed Left) + Top Header (Sticky) + Main Content Area",
+    "grid_system": "The 'Control Room' Grid",
+    "spacing": {
+      "container_padding": "p-6 md:p-8 lg:p-10",
+      "element_gap": "gap-6",
+      "section_gap": "gap-12"
+    },
+    "sidebar": {
+      "width": "w-64",
+      "bg": "bg-white border-r border-border",
+      "link_style": "flex items-center gap-3 px-3 py-2 rounded-md hover:bg-slate-100 transition-colors text-sm font-medium"
+    }
+  },
+  "components": {
+    "cards": {
+      "style": "bg-white border border-border shadow-sm rounded-xl p-6",
+      "hover": "hover:shadow-md transition-shadow duration-200"
+    },
+    "tables": {
+      "style": "w-full caption-bottom text-sm",
+      "header": "border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted",
+      "row": "border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted",
+      "cell": "p-4 align-middle [&:has([role=checkbox])]:pr-0"
+    },
+    "buttons": {
+      "primary": "bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 rounded-md font-medium transition-colors",
+      "secondary": "bg-secondary text-secondary-foreground hover:bg-secondary/80 h-10 px-4 py-2 rounded-md font-medium transition-colors",
+      "ghost": "hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 rounded-md font-medium transition-colors",
+      "destructive": "bg-destructive text-destructive-foreground hover:bg-destructive/90 h-10 px-4 py-2 rounded-md font-medium transition-colors"
+    },
+    "inputs": {
+      "style": "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+    }
+  },
+  "visual_enhancers": {
+    "shadows": "shadow-sm for cards, shadow-md for dropdowns/modals",
+    "radius": "rounded-lg (0.5rem) for inputs/buttons, rounded-xl (0.75rem) for cards",
+    "glassmorphism": "Use sparingly on sticky headers: bg-white/80 backdrop-blur-md border-b border-white/20",
+    "icons": "Lucide React (clean, consistent stroke width)"
+  },
+  "image_assets": {
+    "avatars": [
+      "https://images.unsplash.com/photo-1672685667592-0392f458f46f?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "https://images.unsplash.com/photo-1655249493799-9cee4fe983bb?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "https://images.unsplash.com/photo-1655249481446-25d575f1c054?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "https://images.unsplash.com/photo-1576558656222-ba66febe3dec?crop=entropy&cs=srgb&fm=jpg&q=85"
+    ],
+    "placeholders": {
+      "resume_preview": "https://images.unsplash.com/photo-1518893560155-b89cac6db0c7?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "payment_receipt": "https://images.unsplash.com/photo-1693045181254-08462917f681?crop=entropy&cs=srgb&fm=jpg&q=85"
+    }
+  },
+  "instructions_to_main_agent": {
+    "language_requirement": "ALL UI TEXT MUST BE IN UZBEK LANGUAGE. Do not use English for labels, buttons, or headers.",
+    "navigation_structure": [
+      { "label": "Boshqaruv paneli", "icon": "LayoutDashboard", "path": "/" },
+      { "label": "Foydalanuvchilar", "icon": "Users", "path": "/users" },
+      { "label": "To'lovlar", "icon": "CreditCard", "path": "/payments" },
+      { "label": "Rezyumelar", "icon": "FileText", "path": "/resumes" },
+      { "label": "Statistika", "icon": "BarChart3", "path": "/analytics" },
+      { "label": "Sozlamalar", "icon": "Settings", "path": "/settings" }
+    ],
+    "critical_flows": {
+      "payment_approval": "Create a table with columns: User, Amount, Date, Screenshot (clickable thumbnail), Status. Actions: Tasdiqlash (Approve), Rad etish (Reject).",
+      "settings": "Form to update: Telegram Bot Token, Admin ID, Card Number, Resume Price. Use proper validation.",
+      "dashboard": "Show 4 key stats cards: Jami foydalanuvchilar (Total Users), Jami tushum (Total Revenue), Tasdiqlangan to'lovlar (Approved Payments), Yangi rezyumelar (New Resumes)."
+    },
+    "tech_stack_specifics": {
+      "charts": "Use Recharts for analytics (LineChart for revenue, PieChart for user demographics).",
+      "notifications": "Use 'sonner' for toast notifications on success/error."
+    }
+  },
+  "universal_guidelines": {
+    "do_not": [
+      "Do not use gradients for text.",
+      "Do not use 'Inter' for headings.",
+      "Do not use English text.",
+      "Do not make the sidebar collapsible unless necessary for mobile."
+    ],
+    "must_do": [
+      "Use 'Manrope' font for all headings.",
+      "Ensure high contrast for text.",
+      "Add 'data-testid' to all interactive elements.",
+      "Use 'lucide-react' for icons."
+    ]
+  }
+}
