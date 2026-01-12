@@ -5,7 +5,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 from reportlab.lib.enums import TA_LEFT, TA_CENTER, TA_RIGHT, TA_JUSTIFY
 from reportlab.lib import colors
 from reportlab.pdfgen import canvas as pdf_canvas
-from reportlab.platypus import BaseDocTemplate, PageTemplate as PT, Frame
+from reportlab.platypus import BaseDocTemplate, PageTemplate as PT, Frame, FrameBreak
 import io
 from typing import Dict
 
