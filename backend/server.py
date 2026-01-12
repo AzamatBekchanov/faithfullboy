@@ -136,9 +136,11 @@ async def create_user(user: UserCreate):
 
 # Resumes endpoints
 @api_router.get("/resumes", response_model=List[Resume])
-async def get_resumes(username: str = Depends(verify_token)):
-    """Get all resumes"""
-    resumes = await db.resumes.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+async def get_resumes(skip: int = 0, limit: int = 50, username: str = Depends(verify_token)):
+    """Get all resumes with pagination"""
+    if limit > 100:
+        limit = 100
+    resumes = await db.resumes.find({}, {"_id": 0}).sort("created_at", -1).skip(skip).limit(limit).to_list(limit)
     return [Resume(**resume) for resume in resumes]
 
 @api_router.post("/resumes", response_model=Resume)
