@@ -247,12 +247,13 @@ async def get_analytics_stats(username: str = Depends(verify_token)):
     approved_payments = await db.payments.count_documents({"status": PaymentStatus.APPROVED})
     pending_payments = await db.payments.count_documents({"status": PaymentStatus.PENDING})
     
-    # Calculate total revenue
-    approved_payments_list = await db.payments.find(
-        {"status": PaymentStatus.APPROVED},
-        {"_id": 0, "amount": 1}
-    ).to_list(10000)
-    total_revenue = sum(p.get("amount", 0) for p in approved_payments_list)
+    # Calculate total revenue using aggregation
+    pipeline = [
+        {"$match": {"status": PaymentStatus.APPROVED}},
+        {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
+    ]
+    result = await db.payments.aggregate(pipeline).to_list(1)
+    total_revenue = result[0]["total"] if result else 0
     
     return AnalyticsStats(
         total_users=total_users,
