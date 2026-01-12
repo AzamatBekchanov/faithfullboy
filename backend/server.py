@@ -112,9 +112,11 @@ async def update_settings(settings_update: SettingsUpdate, username: str = Depen
 
 # Users endpoints
 @api_router.get("/users", response_model=List[User])
-async def get_users(username: str = Depends(verify_token)):
-    """Get all users"""
-    users = await db.users.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+async def get_users(skip: int = 0, limit: int = 50, username: str = Depends(verify_token)):
+    """Get all users with pagination"""
+    if limit > 100:
+        limit = 100
+    users = await db.users.find({}, {"_id": 0}).sort("created_at", -1).skip(skip).limit(limit).to_list(limit)
     return [User(**user) for user in users]
 
 @api_router.post("/users", response_model=User)
