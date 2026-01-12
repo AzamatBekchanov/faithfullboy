@@ -266,7 +266,7 @@ async def get_analytics_stats(username: str = Depends(verify_token)):
 
 @api_router.get("/analytics/daily", response_model=List[DailyStats])
 async def get_daily_stats(username: str = Depends(verify_token)):
-    """Get daily statistics for last 7 days"""
+    """Get daily statistics for last 7 days using aggregation"""
     from datetime import timedelta
     
     stats = []
@@ -283,15 +283,18 @@ async def get_daily_stats(username: str = Depends(verify_token)):
             "created_at": {"$gte": date_start, "$lte": date_end}
         })
         
-        payments = await db.payments.find(
+        # Use aggregation for revenue calculation
+        pipeline = [
             {
-                "created_at": {"$gte": date_start, "$lte": date_end},
-                "status": PaymentStatus.APPROVED
+                "$match": {
+                    "created_at": {"$gte": date_start, "$lte": date_end},
+                    "status": PaymentStatus.APPROVED
+                }
             },
-            {"_id": 0, "amount": 1}
-        ).to_list(10000)
-        
-        revenue = sum(p.get("amount", 0) for p in payments)
+            {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
+        ]
+        result = await db.payments.aggregate(pipeline).to_list(1)
+        revenue = result[0]["total"] if result else 0
         
         stats.append(DailyStats(
             date=date.strftime("%Y-%m-%d"),
