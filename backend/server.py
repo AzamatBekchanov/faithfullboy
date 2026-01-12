@@ -210,8 +210,8 @@ async def create_payment(payment: PaymentCreate):
     return Payment(**payment_dict)
 
 @api_router.put("/payments/{payment_id}/approve")
-async def approve_payment(payment_id: str, username: str = Depends(verify_token)):
-    """Approve payment"""
+async def approve_payment(payment_id: str):
+    """Approve payment (for bot use)"""
     payment = await db.payments.find_one({"id": payment_id}, {"_id": 0})
     if not payment:
         raise HTTPException(status_code=404, detail="To'lov topilmadi")
@@ -227,8 +227,8 @@ async def approve_payment(payment_id: str, username: str = Depends(verify_token)
     return {"message": "To'lov tasdiqlandi", "payment_id": payment_id}
 
 @api_router.put("/payments/{payment_id}/reject")
-async def reject_payment(payment_id: str, username: str = Depends(verify_token)):
-    """Reject payment"""
+async def reject_payment(payment_id: str):
+    """Reject payment (for bot use)"""
     payment = await db.payments.find_one({"id": payment_id}, {"_id": 0})
     if not payment:
         raise HTTPException(status_code=404, detail="To'lov topilmadi")
