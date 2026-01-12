@@ -120,15 +120,13 @@ def generate_resume_pdf(resume_data: Dict, add_watermark: bool = True) -> bytes:
         parent=styles['Heading2'],
         fontSize=16,
         textColor=colors.white,
-        spaceAfter=10,
         spaceBefore=16,
+        spaceAfter=12,
         fontName='Helvetica-Bold',
         leading=20,
         backColor=colors.HexColor('#2563EB'),
         leftIndent=12,
-        rightIndent=12,
-        spaceBefore=8,
-        spaceAfter=12
+        rightIndent=12
     )
     
     # Content style
