@@ -5,44 +5,87 @@ from dotenv import load_dotenv
 load_dotenv()
 
 async def generate_resume_content(resume_data: dict) -> str:
-    """Generate professional resume content using AI in Uzbek"""
+    """Generate professional, enhanced resume content using AI in Uzbek"""
     
     api_key = os.getenv('EMERGENT_LLM_KEY')
     if not api_key:
         raise ValueError("API key topilmadi")
     
-    # Create prompt for resume generation
+    # Create advanced prompt for professional resume generation
     prompt = f"""
-Siz professional resume yozuvchisiz. Quyidagi ma'lumotlar asosida o'zbek tilida professional, zamonaviy va ATS-friendly resume matni yarating.
+Siz 10 yillik tajribaga ega professional HR mutaxassis va resume yozuvchisiz. Sizning vazifangiz - berilgan ma'lumotlar asosida kompaniyalar uchun juda ta'sirchan va professional resume yaratish.
 
-Ma'lumotlar:
-- To'liq ism: {resume_data.get('full_name', '')}
-- Telefon: {resume_data.get('phone', '')}
-- Email: {resume_data.get('email', '')}
-- Kasbi: {resume_data.get('profession', '')}
-- Ko'nikmalar: {resume_data.get('skills', '')}
-- Ish tajribasi: {resume_data.get('experience', '')}
-- Ta'lim: {resume_data.get('education', '')}
-- Tillar: {resume_data.get('languages', '')}
-{f"- Qo'shimcha: {resume_data.get('additional', '')}" if resume_data.get('additional') else ''}
+MUHIM: Resume hodimning imkoniyatlarini, yutuqlarini va kompaniyaga qanday qiymat qo'sha olishini ko'rsatishi kerak!
 
-Qoidalar:
-1. Resume professional va aniq bo'lishi kerak
-2. O'zbek tilida yozing
-3. Har bir bo'limni aniq ajrating
-4. Ko'nikmalarn va tajribalarni to'g'ri formatlang
-5. Resume ishga qabul qiluvchilar uchun tushunarli bo'lishi kerak
+Hozirgi ma'lumotlar:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• ISM: {resume_data.get('full_name', '')}
+• TELEFON: {resume_data.get('phone', '')}
+• EMAIL: {resume_data.get('email', '')}
+• KASB/LAVOZIM: {resume_data.get('profession', '')}
 
-Resume strukturasi:
-- Shaxsiy ma'lumotlar
-- Kasbi
-- Ko'nikmalar
-- Ish tajribasi
-- Ta'lim
-- Tillar
-- Qo'shimcha ma'lumot (agar mavjud bo'lsa)
+• KO'NIKMALAR:
+{resume_data.get('skills', '')}
 
-Faqat resume matnini qaytaring, boshqa hech narsa kerak emas.
+• ISH TAJRIBASI:
+{resume_data.get('experience', '')}
+
+• TA'LIM:
+{resume_data.get('education', '')}
+
+• TILLAR:
+{resume_data.get('languages', '')}
+
+{f"• QO'SHIMCHA MA'LUMOT:\n{resume_data.get('additional', '')}" if resume_data.get('additional') else ''}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+VAZIFA: Yuqoridagi ma'lumotlarni professional resume formatida QAYTA YOZING.
+
+QOIDALAR:
+
+1. PROFESSIONAL SUMMARY yarating:
+   - 3-4 jumla bilan hodimning asosiy kuchli tomonlarini ta'riflang
+   - Kompaniyaga qanday foyda keltirishini ko'rsating
+   - Motivatsiya va professional maqsadlarni aks ettiring
+
+2. KO'NIKMALARNNI KENGAYTIRING:
+   - Har bir ko'nikmani qisqacha tavsiflab bering
+   - Malaka darajasini ko'rsating (Malakali, Tajribali, Mutaxassis)
+   - Technical va soft skills'ni ajrating
+   - 5-8 ta eng muhim ko'nikmani ta'kidlang
+
+3. ISH TAJRIBASINI BOYITING:
+   - Har bir lavozim uchun 3-4 ta konkret yutuqni yozing
+   - Raqamlar va natijalar bilan tasvirlang (masalan: "20% samaradorlik oshirdi")
+   - Action verbs ishlatilng (Boshqargan, Rivojlantirgan, Optimallashtirgan)
+   - Mas'uliyat va loyihalarni batafsil ko'rsating
+
+4. TA'LIMNI PROFESSIONAL KO'RINISHDA:
+   - Diplom/sertifikat nomi
+   - Muassasa nomi va joylashuvi
+   - Bitirgan yili
+   - Muhim saboqlar yoki loyihalar (agar bo'lsa)
+
+5. TILLARNI DARAJASI BILAN:
+   - Har bir til uchun daraja ko'rsating (Ona tili, Professional, O'rta, Boshlang'ich)
+   - Sertifikatlar borligini eslatib o'ting
+
+6. QO'SHIMCHA QIYMATLAR:
+   - Sertifikatlar, mukofotlar, publikatsiyalar
+   - Volunteer tajribasi
+   - Professional jamiyatlarga a'zolik
+   - Qo'shimcha proyektlar
+
+FORMAT:
+- O'zbek tilida yozing
+- Har bir bo'lim ajratilgan bo'lsin
+- Aniq, qisqa va ta'sirchan jumlalar
+- ATS-friendly (keywords bilan)
+- 1-2 sahifaga sig'adigan hajmda
+
+MAQSAD: Kompaniya bu resumeni ko'rganida "Bu hodim bizga juda mos!" deb o'ylashi kerak!
+
+Faqat tayyor resume matnini qaytaring, boshqa izohlar yoki tushuntirishlar kerak emas.
 """
     
     chat = LlmChat(
