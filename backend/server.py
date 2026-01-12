@@ -145,8 +145,19 @@ async def get_resumes(skip: int = 0, limit: int = 50, username: str = Depends(ve
 
 @api_router.post("/resumes", response_model=Resume)
 async def create_resume(resume: ResumeCreate):
-    """Create new resume"""
+    """Create new resume with AI-enhanced content"""
     resume_dict = resume.model_dump()
+    
+    # Use AI to enhance the resume content
+    try:
+        ai_enhanced_content = await generate_resume_content(resume_dict["data"])
+        # Store both original and AI-enhanced version
+        resume_dict["data"]["ai_enhanced"] = ai_enhanced_content
+    except Exception as e:
+        logger.error(f"AI enhancement failed: {e}")
+        # Continue without AI enhancement if it fails
+        resume_dict["data"]["ai_enhanced"] = None
+    
     resume_dict["id"] = str(uuid.uuid4())
     resume_dict["created_at"] = datetime.now(timezone.utc).isoformat()
     resume_dict["pdf_url"] = None
