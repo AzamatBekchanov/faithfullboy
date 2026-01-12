@@ -346,9 +346,10 @@ To'lov ID: {payment['id']}""",
         
         async with aiohttp.ClientSession() as session:
             if action == "approve":
-                async with session.put(f"{API_URL}/payments/{payment_id}/approve", headers={"Authorization": "Bearer admin"}) as resp:
+                # Approve payment (no auth needed for this internal call)
+                async with session.put(f"{API_URL}/payments/{payment_id}/approve") as resp:
                     if resp.status == 200:
-                        # Get payment details
+                        # Get payment details to find resume and user
                         async with session.get(f"{API_URL}/payments") as payments_resp:
                             if payments_resp.status == 200:
                                 payments = await payments_resp.json()
@@ -359,24 +360,49 @@ To'lov ID: {payment['id']}""",
                                     resume_id = payment['resume_id']
                                     user_id = int(payment['user_id'])
                                     
+                                    # Download clean PDF (without watermark)
                                     async with session.get(f"{API_URL}/resumes/{resume_id}/pdf?watermark=false") as pdf_resp:
                                         if pdf_resp.status == 200:
                                             pdf_bytes = await pdf_resp.read()
                                             
+                                            # Send to user
                                             await context.bot.send_document(
                                                 chat_id=user_id,
                                                 document=pdf_bytes,
-                                                filename=f"resume_clean_{user_id}.pdf",
-                                                caption="✅ To'lovingiz tasdiqlandi! Watermarksiz resume tayyor."
+                                                filename=f"resume_professional.pdf",
+                                                caption="✅ To'lovingiz tasdiqlandi!\n\nWatermarksiz professional resume tayyor. E'tiboringiz uchun rahmat!"
                                             )
                                             
+                                            # Update admin message
                                             await query.edit_message_caption(
-                                                caption=query.message.caption + "\n\n✅ TASDIQLANGAN"
+                                                caption=query.message.caption + "\n\n✅ TASDIQLANGAN - Clean PDF yuborildi"
                                             )
+                                        else:
+                                            await query.edit_message_caption(
+                                                caption=query.message.caption + "\n\n⚠️ TASDIQLANGAN - PDF yuborishda xatolik"
+                                            )
+                                else:
+                                    await query.edit_message_caption(
+                                        caption=query.message.caption + "\n\n❌ To'lov ma'lumotlari topilmadi"
+                                    )
             
             elif action == "reject":
-                async with session.put(f"{API_URL}/payments/{payment_id}/reject", headers={"Authorization": "Bearer admin"}) as resp:
+                async with session.put(f"{API_URL}/payments/{payment_id}/reject") as resp:
                     if resp.status == 200:
+                        # Get payment to notify user
+                        async with session.get(f"{API_URL}/payments") as payments_resp:
+                            if payments_resp.status == 200:
+                                payments = await payments_resp.json()
+                                payment = next((p for p in payments if p['id'] == payment_id), None)
+                                
+                                if payment:
+                                    user_id = int(payment['user_id'])
+                                    # Notify user
+                                    await context.bot.send_message(
+                                        chat_id=user_id,
+                                        text="❌ Kechirasiz, to'lovingiz rad etildi. Iltimos, to'lov chekini qayta tekshiring va qayta yuboring."
+                                    )
+                        
                         await query.edit_message_caption(
                             caption=query.message.caption + "\n\n❌ RAD ETILGAN"
                         )
