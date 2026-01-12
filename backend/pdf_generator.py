@@ -61,7 +61,7 @@ def add_watermark_to_pdf(pdf_bytes: bytes, watermark_text: str = "Resume AI Demo
         return pdf_bytes
 
 def generate_resume_pdf(resume_data: Dict, add_watermark: bool = True) -> bytes:
-    """Generate modern, professional Uzbek resume PDF with Canva-style design"""
+    """Generate modern, professional Uzbek resume PDF with AI-enhanced content"""
     buffer = io.BytesIO()
     
     # Create PDF with custom page template
@@ -151,8 +151,6 @@ def generate_resume_pdf(resume_data: Dict, add_watermark: bool = True) -> bytes:
     )
     
     # ============ HEADER SECTION ============
-    # Will be added via pageTemplate
-    
     # Name
     name = Paragraph(resume_data.get('full_name', ''), name_style)
     story.append(name)
@@ -166,55 +164,113 @@ def generate_resume_pdf(resume_data: Dict, add_watermark: bool = True) -> bytes:
     story.append(Paragraph(contact, contact_style))
     story.append(Spacer(1, 0.8*cm))
     
-    # ============ SKILLS SECTION ============
-    story.append(Paragraph("💼 KO'NIKMALAR", section_style))
+    # ============ AI ENHANCED CONTENT ============
+    # Check if we have AI-enhanced content
+    ai_enhanced = resume_data.get('ai_enhanced')
     
-    skills_text = resume_data.get('skills', '')
-    # Format skills as bullet points
-    skills_list = [s.strip() for s in skills_text.split('\n') if s.strip()]
-    for skill in skills_list:
-        if skill.startswith('-'):
-            skill = skill[1:].strip()
-        story.append(Paragraph(f"• {skill}", bullet_style))
+    if ai_enhanced:
+        # Use AI-enhanced professional content
+        # Parse and format the AI content
+        ai_lines = ai_enhanced.split('\n')
+        
+        current_section = None
+        section_content = []
+        
+        for line in ai_lines:
+            line = line.strip()
+            if not line:
+                continue
+            
+            # Detect section headers (usually in CAPS or with colons)
+            if any(keyword in line.upper() for keyword in ['PROFESSIONAL SUMMARY', 'KO\'NIKMALAR', 'SKILLS', 'ISH TAJRIBASI', 'EXPERIENCE', 'TA\'LIM', 'EDUCATION', 'TILLAR', 'LANGUAGES', 'QO\'SHIMCHA']):
+                # Save previous section
+                if current_section and section_content:
+                    story.append(Paragraph(current_section, section_style))
+                    for content_line in section_content:
+                        if content_line.startswith('-') or content_line.startswith('•'):
+                            story.append(Paragraph(f"• {content_line[1:].strip()}", bullet_style))
+                        else:
+                            story.append(Paragraph(content_line, content_style))
+                    story.append(Spacer(1, 0.3*cm))
+                    section_content = []
+                
+                # Set new section with emoji
+                if 'PROFESSIONAL SUMMARY' in line.upper() or 'XULOSA' in line.upper():
+                    current_section = "👤 PROFESSIONAL SUMMARY"
+                elif 'KO\'NIKMALAR' in line.upper() or 'SKILLS' in line.upper():
+                    current_section = "💼 KO'NIKMALAR"
+                elif 'ISH TAJRIBASI' in line.upper() or 'EXPERIENCE' in line.upper():
+                    current_section = "🏢 ISH TAJRIBASI"
+                elif 'TA\'LIM' in line.upper() or 'EDUCATION' in line.upper():
+                    current_section = "🎓 TA'LIM"
+                elif 'TILLAR' in line.upper() or 'LANGUAGES' in line.upper():
+                    current_section = "🌐 TILLAR"
+                elif 'QO\'SHIMCHA' in line.upper() or 'ADDITIONAL' in line.upper():
+                    current_section = "➕ QO'SHIMCHA MA'LUMOT"
+                else:
+                    current_section = line
+            else:
+                # Add to current section content
+                section_content.append(line)
+        
+        # Add last section
+        if current_section and section_content:
+            story.append(Paragraph(current_section, section_style))
+            for content_line in section_content:
+                if content_line.startswith('-') or content_line.startswith('•'):
+                    story.append(Paragraph(f"• {content_line[1:].strip()}", bullet_style))
+                else:
+                    story.append(Paragraph(content_line, content_style))
     
-    story.append(Spacer(1, 0.4*cm))
-    
-    # ============ EXPERIENCE SECTION ============
-    story.append(Paragraph("🏢 ISH TAJRIBASI", section_style))
-    
-    experience_text = resume_data.get('experience', '').replace('\n', '<br/>')
-    story.append(Paragraph(experience_text, content_style))
-    story.append(Spacer(1, 0.4*cm))
-    
-    # ============ EDUCATION SECTION ============
-    story.append(Paragraph("🎓 TA'LIM", section_style))
-    
-    education_text = resume_data.get('education', '').replace('\n', '<br/>')
-    story.append(Paragraph(education_text, content_style))
-    story.append(Spacer(1, 0.4*cm))
-    
-    # ============ LANGUAGES SECTION ============
-    story.append(Paragraph("🌐 TILLAR", section_style))
-    
-    languages_text = resume_data.get('languages', '')
-    languages_list = [l.strip() for l in languages_text.split('\n') if l.strip()]
-    for lang in languages_list:
-        if lang.startswith('-'):
-            lang = lang[1:].strip()
-        story.append(Paragraph(f"• {lang}", bullet_style))
-    
-    # ============ ADDITIONAL INFO ============
-    if resume_data.get('additional'):
+    else:
+        # Fallback to original format if no AI content
+        # ============ SKILLS SECTION ============
+        story.append(Paragraph("💼 KO'NIKMALAR", section_style))
+        
+        skills_text = resume_data.get('skills', '')
+        skills_list = [s.strip() for s in skills_text.split('\n') if s.strip()]
+        for skill in skills_list:
+            if skill.startswith('-'):
+                skill = skill[1:].strip()
+            story.append(Paragraph(f"• {skill}", bullet_style))
+        
         story.append(Spacer(1, 0.4*cm))
-        story.append(Paragraph("➕ QO'SHIMCHA MA'LUMOT", section_style))
-        additional_text = resume_data.get('additional', '').replace('\n', '<br/>')
-        story.append(Paragraph(additional_text, content_style))
+        
+        # ============ EXPERIENCE SECTION ============
+        story.append(Paragraph("🏢 ISH TAJRIBASI", section_style))
+        
+        experience_text = resume_data.get('experience', '').replace('\n', '<br/>')
+        story.append(Paragraph(experience_text, content_style))
+        story.append(Spacer(1, 0.4*cm))
+        
+        # ============ EDUCATION SECTION ============
+        story.append(Paragraph("🎓 TA'LIM", section_style))
+        
+        education_text = resume_data.get('education', '').replace('\n', '<br/>')
+        story.append(Paragraph(education_text, content_style))
+        story.append(Spacer(1, 0.4*cm))
+        
+        # ============ LANGUAGES SECTION ============
+        story.append(Paragraph("🌐 TILLAR", section_style))
+        
+        languages_text = resume_data.get('languages', '')
+        languages_list = [l.strip() for l in languages_text.split('\n') if l.strip()]
+        for lang in languages_list:
+            if lang.startswith('-'):
+                lang = lang[1:].strip()
+            story.append(Paragraph(f"• {lang}", bullet_style))
+        
+        # ============ ADDITIONAL INFO ============
+        if resume_data.get('additional'):
+            story.append(Spacer(1, 0.4*cm))
+            story.append(Paragraph("➕ QO'SHIMCHA MA'LUMOT", section_style))
+            additional_text = resume_data.get('additional', '').replace('\n', '<br/>')
+            story.append(Paragraph(additional_text, content_style))
     
     # Footer spacer
     story.append(Spacer(1, 1*cm))
     
     # ============ BUILD PDF ============
-    # Custom page template with header background
     def add_page_decorations(canvas_obj, doc):
         canvas_obj.saveState()
         create_header_background(canvas_obj, doc)
@@ -230,6 +286,5 @@ def generate_resume_pdf(resume_data: Dict, add_watermark: bool = True) -> bytes:
             pdf_bytes = add_watermark_to_pdf(pdf_bytes, "Resume AI Demo")
         except Exception as e:
             print(f"Watermark error: {e}")
-            # Continue without watermark
     
     return pdf_bytes
