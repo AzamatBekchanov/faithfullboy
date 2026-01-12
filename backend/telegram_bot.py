@@ -282,10 +282,21 @@ To'lovni amalga oshiring va chek rasmini yuboring."""
     
     async def handle_receipt_image(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         """Handle receipt image upload"""
+        user = update.effective_user
+        logger.info(f"Received photo from user {user.id}")
+        logger.info(f"Context user_data: {context.user_data}")
+        
         if 'payment_resume_id' not in context.user_data:
+            logger.warning(f"payment_resume_id not found in context for user {user.id}")
+            await update.message.reply_text(
+                "❌ Xatolik: To'lov ma'lumotlari topilmadi.\n\n"
+                "Iltimos, avval resume yaratib, 'Watermarkni olib tashlash' tugmasini bosing, "
+                "keyin chek rasmini yuboring."
+            )
             return
         
-        user = update.effective_user
+        logger.info(f"Processing receipt for resume {context.user_data['payment_resume_id']}")
+        
         photo = update.message.photo[-1]
         file = await context.bot.get_file(photo.file_id)
         file_bytes = await file.download_as_bytearray()
@@ -294,6 +305,8 @@ To'lovni amalga oshiring va chek rasmini yuboring."""
         import base64
         base64_image = base64.b64encode(bytes(file_bytes)).decode('utf-8')
         receipt_image = f"data:image/jpeg;base64,{base64_image}"
+        
+        logger.info(f"Sending payment request to API for user {user.id}")
         
         async with aiohttp.ClientSession() as session:
             payment_data = {
@@ -304,8 +317,10 @@ To'lovni amalga oshiring va chek rasmini yuboring."""
             }
             
             async with session.post(f"{API_URL}/payments", json=payment_data) as resp:
+                logger.info(f"Payment API response status: {resp.status}")
                 if resp.status in [200, 201]:
                     payment = await resp.json()
+                    logger.info(f"Payment created: {payment['id']}")
                     
                     # Send notification to admin
                     if self.admin_id:
@@ -315,6 +330,7 @@ To'lovni amalga oshiring va chek rasmini yuboring."""
                         ]
                         reply_markup = InlineKeyboardMarkup(keyboard)
                         
+                        logger.info(f"Sending notification to admin {self.admin_id}")
                         await context.bot.send_photo(
                             chat_id=int(self.admin_id),
                             photo=file_bytes,
@@ -327,6 +343,7 @@ Resume ID: {context.user_data['payment_resume_id']}
 To'lov ID: {payment['id']}""",
                             reply_markup=reply_markup
                         )
+                        logger.info("Admin notification sent")
                     
                     # Send confirmation message to user
                     await update.message.reply_text(
@@ -335,8 +352,15 @@ To'lov ID: {payment['id']}""",
                         "To'lov tasdiqlangandan so'ng sizga watermarksiz resume PDF avtomatik yuboriladi.\n\n"
                         "⏱ Odatda bu jarayon bir necha daqiqa davom etadi."
                     )
+                    logger.info("Confirmation sent to user")
+                else:
+                    logger.error(f"Failed to create payment: {resp.status}")
+                    await update.message.reply_text(
+                        "❌ Xatolik yuz berdi. Iltimos, qaytadan urinib ko'ring."
+                    )
         
-        del context.user_data['payment_resume_id']
+        # Don't delete payment_resume_id - keep it in case user wants to send another receipt
+        # del context.user_data['payment_resume_id']
     
     async def handle_admin_action(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         query = update.callback_query
