@@ -343,11 +343,14 @@ To'lov ID: {payment['id']}""",
         await query.answer()
         
         action, payment_id = query.data.split('_', 1)
+        logger.info(f"Admin action: {action} for payment {payment_id}")
         
         async with aiohttp.ClientSession() as session:
             if action == "approve":
+                logger.info(f"Approving payment {payment_id}")
                 # Approve payment (no auth needed for this internal call)
                 async with session.put(f"{API_URL}/payments/{payment_id}/approve") as resp:
+                    logger.info(f"Approve response status: {resp.status}")
                     if resp.status == 200:
                         # Get payment details to find resume and user
                         async with session.get(f"{API_URL}/payments") as payments_resp:
@@ -356,37 +359,50 @@ To'lov ID: {payment['id']}""",
                                 payment = next((p for p in payments if p['id'] == payment_id), None)
                                 
                                 if payment:
+                                    logger.info(f"Found payment: {payment}")
                                     # Send clean PDF to user
                                     resume_id = payment['resume_id']
                                     user_id = int(payment['user_id'])
                                     
+                                    logger.info(f"Downloading clean PDF for resume {resume_id}")
                                     # Download clean PDF (without watermark)
                                     async with session.get(f"{API_URL}/resumes/{resume_id}/pdf?watermark=false") as pdf_resp:
+                                        logger.info(f"PDF response status: {pdf_resp.status}")
                                         if pdf_resp.status == 200:
                                             pdf_bytes = await pdf_resp.read()
+                                            logger.info(f"PDF size: {len(pdf_bytes)} bytes")
                                             
                                             # Send to user
+                                            logger.info(f"Sending PDF to user {user_id}")
                                             await context.bot.send_document(
                                                 chat_id=user_id,
                                                 document=pdf_bytes,
                                                 filename=f"resume_professional.pdf",
                                                 caption="✅ To'lovingiz tasdiqlandi!\n\nWatermarksiz professional resume tayyor. E'tiboringiz uchun rahmat!"
                                             )
+                                            logger.info("PDF sent successfully")
                                             
                                             # Update admin message
                                             await query.edit_message_caption(
                                                 caption=query.message.caption + "\n\n✅ TASDIQLANGAN - Clean PDF yuborildi"
                                             )
                                         else:
+                                            logger.error(f"Failed to download PDF: {pdf_resp.status}")
                                             await query.edit_message_caption(
                                                 caption=query.message.caption + "\n\n⚠️ TASDIQLANGAN - PDF yuborishda xatolik"
                                             )
                                 else:
+                                    logger.error(f"Payment {payment_id} not found in list")
                                     await query.edit_message_caption(
                                         caption=query.message.caption + "\n\n❌ To'lov ma'lumotlari topilmadi"
                                     )
+                            else:
+                                logger.error(f"Failed to get payments: {payments_resp.status}")
+                    else:
+                        logger.error(f"Failed to approve payment: {resp.status}")
             
             elif action == "reject":
+                logger.info(f"Rejecting payment {payment_id}")
                 async with session.put(f"{API_URL}/payments/{payment_id}/reject") as resp:
                     if resp.status == 200:
                         # Get payment to notify user
