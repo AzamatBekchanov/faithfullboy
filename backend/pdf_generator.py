@@ -61,93 +61,168 @@ def add_watermark_to_pdf(pdf_bytes: bytes, watermark_text: str = "Resume AI Demo
         return pdf_bytes
 
 def generate_resume_pdf(resume_data: Dict, add_watermark: bool = True) -> bytes:
-    """Generate professional Uzbek resume PDF"""
+    """Generate modern, professional Uzbek resume PDF with Canva-style design"""
     buffer = io.BytesIO()
-    doc = SimpleDocTemplate(buffer, pagesize=A4, 
-                           rightMargin=2*cm, leftMargin=2*cm,
-                           topMargin=2*cm, bottomMargin=2*cm)
+    
+    # Create PDF with custom page template
+    doc = SimpleDocTemplate(
+        buffer, 
+        pagesize=A4,
+        rightMargin=1.5*cm, 
+        leftMargin=1.5*cm,
+        topMargin=3.5*cm, 
+        bottomMargin=2*cm
+    )
     
     story = []
     styles = getSampleStyleSheet()
     
-    # Custom styles
-    title_style = ParagraphStyle(
-        'CustomTitle',
+    # ============ CUSTOM STYLES ============
+    
+    # Name style (large, bold)
+    name_style = ParagraphStyle(
+        'ModernName',
         parent=styles['Heading1'],
-        fontSize=24,
-        textColor=colors.HexColor('#0F172A'),
+        fontSize=28,
+        textColor=colors.white,
+        spaceAfter=8,
+        alignment=TA_CENTER,
+        fontName='Helvetica-Bold',
+        leading=32
+    )
+    
+    # Profession style
+    profession_style = ParagraphStyle(
+        'ModernProfession',
+        parent=styles['Normal'],
+        fontSize=14,
+        textColor=colors.HexColor('#E0E7FF'),
         spaceAfter=12,
         alignment=TA_CENTER,
-        fontName='Helvetica-Bold'
+        fontName='Helvetica',
+        leading=18
     )
     
-    heading_style = ParagraphStyle(
-        'CustomHeading',
+    # Contact style
+    contact_style = ParagraphStyle(
+        'ContactInfo',
+        parent=styles['Normal'],
+        fontSize=10,
+        textColor=colors.white,
+        alignment=TA_CENTER,
+        fontName='Helvetica',
+        leading=14
+    )
+    
+    # Section heading style with blue background
+    section_style = ParagraphStyle(
+        'SectionHeading',
         parent=styles['Heading2'],
-        fontSize=14,
-        textColor=colors.HexColor('#2563EB'),
-        spaceAfter=8,
-        spaceBefore=12,
-        fontName='Helvetica-Bold'
+        fontSize=16,
+        textColor=colors.white,
+        spaceAfter=10,
+        spaceBefore=16,
+        fontName='Helvetica-Bold',
+        leading=20,
+        backColor=colors.HexColor('#2563EB'),
+        leftIndent=12,
+        rightIndent=12,
+        spaceBefore=8,
+        spaceAfter=12
     )
     
-    body_style = ParagraphStyle(
-        'CustomBody',
-        parent=styles['BodyText'],
+    # Content style
+    content_style = ParagraphStyle(
+        'ModernContent',
+        parent=styles['Normal'],
         fontSize=11,
-        leading=16,
         textColor=colors.HexColor('#1E293B'),
-        fontName='Helvetica'
+        leading=18,
+        fontName='Helvetica',
+        alignment=TA_JUSTIFY,
+        spaceAfter=8
     )
+    
+    # Bullet point style
+    bullet_style = ParagraphStyle(
+        'BulletPoint',
+        parent=content_style,
+        leftIndent=20,
+        bulletIndent=10,
+        spaceAfter=6
+    )
+    
+    # ============ HEADER SECTION ============
+    # Will be added via pageTemplate
     
     # Name
-    name = Paragraph(resume_data.get('full_name', ''), title_style)
+    name = Paragraph(resume_data.get('full_name', ''), name_style)
     story.append(name)
-    story.append(Spacer(1, 0.3*cm))
-    
-    # Contact info
-    contact = f"<b>Telefon:</b> {resume_data.get('phone', '')} | "
-    contact += f"<b>Email:</b> {resume_data.get('email', '')}"
-    story.append(Paragraph(contact, body_style))
-    story.append(Spacer(1, 0.5*cm))
     
     # Profession
-    story.append(Paragraph("Kasbi", heading_style))
-    story.append(Paragraph(resume_data.get('profession', ''), body_style))
-    story.append(Spacer(1, 0.3*cm))
+    profession = Paragraph(resume_data.get('profession', ''), profession_style)
+    story.append(profession)
     
-    # Skills
-    story.append(Paragraph("Ko'nikmalar", heading_style))
-    skills_text = resume_data.get('skills', '').replace('\n', '<br/>')
-    story.append(Paragraph(skills_text, body_style))
-    story.append(Spacer(1, 0.3*cm))
+    # Contact info
+    contact = f"{resume_data.get('phone', '')} • {resume_data.get('email', '')}"
+    story.append(Paragraph(contact, contact_style))
+    story.append(Spacer(1, 0.8*cm))
     
-    # Experience
-    story.append(Paragraph("Ish tajribasi", heading_style))
+    # ============ SKILLS SECTION ============
+    story.append(Paragraph("💼 KO'NIKMALAR", section_style))
+    
+    skills_text = resume_data.get('skills', '')
+    # Format skills as bullet points
+    skills_list = [s.strip() for s in skills_text.split('\n') if s.strip()]
+    for skill in skills_list:
+        if skill.startswith('-'):
+            skill = skill[1:].strip()
+        story.append(Paragraph(f"• {skill}", bullet_style))
+    
+    story.append(Spacer(1, 0.4*cm))
+    
+    # ============ EXPERIENCE SECTION ============
+    story.append(Paragraph("🏢 ISH TAJRIBASI", section_style))
+    
     experience_text = resume_data.get('experience', '').replace('\n', '<br/>')
-    story.append(Paragraph(experience_text, body_style))
-    story.append(Spacer(1, 0.3*cm))
+    story.append(Paragraph(experience_text, content_style))
+    story.append(Spacer(1, 0.4*cm))
     
-    # Education
-    story.append(Paragraph("Ta'lim", heading_style))
+    # ============ EDUCATION SECTION ============
+    story.append(Paragraph("🎓 TA'LIM", section_style))
+    
     education_text = resume_data.get('education', '').replace('\n', '<br/>')
-    story.append(Paragraph(education_text, body_style))
-    story.append(Spacer(1, 0.3*cm))
+    story.append(Paragraph(education_text, content_style))
+    story.append(Spacer(1, 0.4*cm))
     
-    # Languages
-    story.append(Paragraph("Tillar", heading_style))
-    languages_text = resume_data.get('languages', '').replace('\n', '<br/>')
-    story.append(Paragraph(languages_text, body_style))
+    # ============ LANGUAGES SECTION ============
+    story.append(Paragraph("🌐 TILLAR", section_style))
     
-    # Additional
+    languages_text = resume_data.get('languages', '')
+    languages_list = [l.strip() for l in languages_text.split('\n') if l.strip()]
+    for lang in languages_list:
+        if lang.startswith('-'):
+            lang = lang[1:].strip()
+        story.append(Paragraph(f"• {lang}", bullet_style))
+    
+    # ============ ADDITIONAL INFO ============
     if resume_data.get('additional'):
-        story.append(Spacer(1, 0.3*cm))
-        story.append(Paragraph("Qo'shimcha ma'lumot", heading_style))
+        story.append(Spacer(1, 0.4*cm))
+        story.append(Paragraph("➕ QO'SHIMCHA MA'LUMOT", section_style))
         additional_text = resume_data.get('additional', '').replace('\n', '<br/>')
-        story.append(Paragraph(additional_text, body_style))
+        story.append(Paragraph(additional_text, content_style))
     
-    # Build PDF
-    doc.build(story)
+    # Footer spacer
+    story.append(Spacer(1, 1*cm))
+    
+    # ============ BUILD PDF ============
+    # Custom page template with header background
+    def add_page_decorations(canvas_obj, doc):
+        canvas_obj.saveState()
+        create_header_background(canvas_obj, doc)
+        canvas_obj.restoreState()
+    
+    doc.build(story, onFirstPage=add_page_decorations, onLaterPages=add_page_decorations)
     buffer.seek(0)
     pdf_bytes = buffer.read()
     
