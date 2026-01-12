@@ -16,8 +16,12 @@ logger = logging.getLogger(__name__)
 (FULL_NAME, PHONE, EMAIL, PROFESSION, SKILLS, 
  EXPERIENCE, EDUCATION, LANGUAGES, ADDITIONAL, CONFIRM) = range(10)
 
-# API URL
-API_URL = os.getenv('BACKEND_URL', 'http://localhost:8001/api')
+# API URL - must be set in production
+API_URL = os.environ.get('BACKEND_URL')
+if not API_URL:
+    # Fallback only for local development
+    API_URL = 'http://localhost:8001/api'
+    logger.warning("BACKEND_URL not set, using localhost (development only)")
 
 class ResumeBot:
     def __init__(self):
