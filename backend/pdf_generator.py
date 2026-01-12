@@ -13,14 +13,25 @@ from typing import Dict
 import os
 
 def create_header_background(canvas_obj, doc):
-    """Create modern header background"""
-    # Top accent bar
-    canvas_obj.setFillColor(colors.HexColor('#2563EB'))
-    canvas_obj.rect(0, A4[1] - 1.5*cm, A4[0], 1.5*cm, fill=1, stroke=0)
+    """Create modern two-column header background matching the template"""
+    # Left sidebar - deep blue background
+    sidebar_width = 210  # 7cm ~ 30% of A4 width
+    canvas_obj.setFillColor(colors.HexColor('#1F4E79'))
+    canvas_obj.rect(0, 0, sidebar_width, A4[1], fill=1, stroke=0)
     
-    # Decorative corner
-    canvas_obj.setFillColor(colors.HexColor('#1E40AF'))
-    canvas_obj.rect(0, A4[1] - 3*cm, 0.5*cm, 1.5*cm, fill=1, stroke=0)
+    # Curved wave at bottom of sidebar header
+    from reportlab.lib.units import inch
+    p = canvas_obj.beginPath()
+    p.moveTo(0, A4[1] - 4.5*cm)
+    # Create wave curve
+    p.curveTo(sidebar_width/3, A4[1] - 5*cm, 
+              2*sidebar_width/3, A4[1] - 4*cm,
+              sidebar_width, A4[1] - 4.5*cm)
+    p.lineTo(sidebar_width, A4[1])
+    p.lineTo(0, A4[1])
+    p.close()
+    canvas_obj.setFillColor(colors.HexColor('#2B5F8D'))
+    canvas_obj.drawPath(p, fill=1, stroke=0)
 
 def add_watermark_to_pdf(pdf_bytes: bytes, watermark_text: str = "Resume AI Demo") -> bytes:
     """Add watermark overlay to PDF using PIL"""
