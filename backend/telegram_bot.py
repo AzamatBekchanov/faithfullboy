@@ -175,7 +175,13 @@ Rezyume tayyorlash uchun /resume buyrug'ini yuboring."""
             await query.edit_message_text("Resume yaratish bekor qilindi. /resume buyrug'i bilan qaytadan boshlang.")
             return ConversationHandler.END
         
-        await query.edit_message_text("⏳ Resume tayyorlanmoqda... Iltimos kuting.")
+        # Send processing message
+        processing_msg = await query.edit_message_text(
+            "⏳ Resume yaratish boshlandi...\n\n"
+            "🤖 AI yordamida professional resume tayyorlanmoqda\n"
+            "📄 PDF fayl generatsiya qilinmoqda\n\n"
+            "Iltimos, bir necha soniya kutib turing..."
+        )
         
         try:
             user = update.effective_user
@@ -204,16 +210,26 @@ Rezyume tayyorlash uchun /resume buyrug'ini yuboring."""
                         resume = await resp.json()
                         resume_id = resume['id']
                         
+                        # Update processing message
+                        await processing_msg.edit_text(
+                            "✅ AI resume yozish tugadi!\n\n"
+                            "📄 PDF yaratilmoqda...\n\n"
+                            "Iltimos, yana bir oz kutib turing..."
+                        )
+                        
                         # Download watermarked PDF
                         async with session.get(f"{API_URL}/resumes/{resume_id}/pdf?watermark=true") as pdf_resp:
                             if pdf_resp.status == 200:
                                 pdf_bytes = await pdf_resp.read()
                                 
+                                # Delete processing message
+                                await processing_msg.delete()
+                                
                                 # Send PDF to user
                                 await context.bot.send_document(
                                     chat_id=user.id,
                                     document=pdf_bytes,
-                                    filename=f"resume_{user.id}.pdf",
+                                    filename=f"resume_{context.user_data['full_name']}.pdf",
                                     caption="✅ Resume tayyor!\n\n⚠️ Resume watermark bilan tayyorlandi."
                                 )
                                 
@@ -231,18 +247,20 @@ Rezyume tayyorlash uchun /resume buyrug'ini yuboring."""
                                 
                                 # Store resume_id
                                 context.user_data['last_resume_id'] = resume_id
+                            else:
+                                await processing_msg.edit_text("❌ PDF yaratishda xatolik yuz berdi. Qaytadan urinib ko'ring.")
                     else:
-                        await context.bot.send_message(
-                            chat_id=user.id,
-                            text="❌ Xatolik yuz berdi. Iltimos qaytadan urinib ko'ring."
-                        )
+                        await processing_msg.edit_text("❌ Resume yaratishda xatolik yuz berdi. Qaytadan urinib ko'ring.")
         
         except Exception as e:
             logger.error(f"Error creating resume: {e}")
-            await context.bot.send_message(
-                chat_id=user.id,
-                text="❌ Xatolik yuz berdi. Iltimos qaytadan urinib ko'ring."
-            )
+            try:
+                await processing_msg.edit_text("❌ Xatolik yuz berdi. Iltimos qaytadan urinib ko'ring.")
+            except:
+                await context.bot.send_message(
+                    chat_id=user.id,
+                    text="❌ Xatolik yuz berdi. Iltimos qaytadan urinib ko'ring."
+                )
         
         return ConversationHandler.END
     
