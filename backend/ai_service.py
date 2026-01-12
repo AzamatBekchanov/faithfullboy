@@ -11,6 +11,10 @@ async def generate_resume_content(resume_data: dict) -> str:
     if not api_key:
         raise ValueError("API key topilmadi")
     
+    # Prepare additional info text
+    additional_info = resume_data.get('additional', '')
+    additional_section = f"• QO'SHIMCHA MA'LUMOT:\n{additional_info}" if additional_info else ""
+    
     # Create advanced prompt for professional resume generation
     prompt = f"""
 Siz 10 yillik tajribaga ega professional HR mutaxassis va resume yozuvchisiz. Sizning vazifangiz - berilgan ma'lumotlar asosida kompaniyalar uchun juda ta'sirchan va professional resume yaratish.
@@ -36,7 +40,7 @@ Hozirgi ma'lumotlar:
 • TILLAR:
 {resume_data.get('languages', '')}
 
-{f"• QO'SHIMCHA MA'LUMOT:\n{resume_data.get('additional', '')}" if resume_data.get('additional') else ''}
+{additional_section}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 VAZIFA: Yuqoridagi ma'lumotlarni professional resume formatida QAYTA YOZING.
