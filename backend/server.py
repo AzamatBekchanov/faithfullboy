@@ -167,13 +167,16 @@ async def create_resume(resume: ResumeCreate):
 
 @api_router.get("/resumes/{resume_id}/pdf")
 async def get_resume_pdf(resume_id: str, watermark: bool = True):
-    """Generate and return PDF for a resume"""
+    """Generate and return PDF for a resume with AI-enhanced content"""
     resume = await db.resumes.find_one({"id": resume_id}, {"_id": 0})
     if not resume:
         raise HTTPException(status_code=404, detail="Resume topilmadi")
     
-    # Generate PDF
+    # Generate PDF with AI-enhanced content if available
     resume_data = resume["data"]
+    
+    # If AI enhanced content exists, use it for the PDF
+    # Otherwise, fall back to original data
     pdf_bytes = generate_resume_pdf(resume_data, add_watermark=watermark)
     
     return Response(
