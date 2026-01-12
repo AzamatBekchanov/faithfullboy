@@ -1,15 +1,26 @@
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import cm
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-from reportlab.lib.enums import TA_LEFT, TA_CENTER
+from reportlab.lib.units import cm, mm
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, Image
+from reportlab.lib.enums import TA_LEFT, TA_CENTER, TA_RIGHT, TA_JUSTIFY
 from reportlab.lib import colors
+from reportlab.pdfgen import canvas
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image as PILImage, ImageDraw, ImageFont
 import io
 from typing import Dict
 import os
+
+def create_header_background(canvas_obj, doc):
+    """Create modern header background"""
+    # Top accent bar
+    canvas_obj.setFillColor(colors.HexColor('#2563EB'))
+    canvas_obj.rect(0, A4[1] - 1.5*cm, A4[0], 1.5*cm, fill=1, stroke=0)
+    
+    # Decorative corner
+    canvas_obj.setFillColor(colors.HexColor('#1E40AF'))
+    canvas_obj.rect(0, A4[1] - 3*cm, 0.5*cm, 1.5*cm, fill=1, stroke=0)
 
 def add_watermark_to_pdf(pdf_bytes: bytes, watermark_text: str = "Resume AI Demo") -> bytes:
     """Add watermark overlay to PDF using PIL"""
