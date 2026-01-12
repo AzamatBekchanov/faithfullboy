@@ -310,8 +310,12 @@ To'lov ID: {payment['id']}""",
                             reply_markup=reply_markup
                         )
                     
+                    # Send confirmation message to user
                     await update.message.reply_text(
-                        "✅ Chek yuborildi! Admin tekshirganidan so'ng sizga xabar beramiz."
+                        "✅ To'lov cheki qabul qilindi!\n\n"
+                        "⏳ Iltimos, admin to'lovingizni tasdiqlaguncha kutib turing.\n\n"
+                        "To'lov tasdiqlangandan so'ng sizga watermarksiz resume PDF avtomatik yuboriladi.\n\n"
+                        "⏱ Odatda bu jarayon bir necha daqiqa davom etadi."
                     )
         
         del context.user_data['payment_resume_id']
