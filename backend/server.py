@@ -175,9 +175,12 @@ async def get_resume_pdf(resume_id: str, watermark: bool = True):
 
 # Payments endpoints
 @api_router.get("/payments", response_model=List[Payment])
-async def get_payments(username: str = Depends(verify_token)):
-    """Get all payments"""
-    payments = await db.payments.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+async def get_payments(skip: int = 0, limit: int = 50, username: str = Depends(verify_token)):
+    """Get all payments with pagination"""
+    if limit > 100:
+        limit = 100
+    # Exclude receipt_image from list query for performance
+    payments = await db.payments.find({}, {"_id": 0}).sort("created_at", -1).skip(skip).limit(limit).to_list(limit)
     return [Payment(**payment) for payment in payments]
 
 @api_router.post("/payments", response_model=Payment)
