@@ -211,11 +211,12 @@ async def create_payment(payment: PaymentCreate):
 
 @api_router.put("/payments/{payment_id}/approve")
 async def approve_payment(payment_id: str):
-    """Approve payment (for bot use)"""
+    """Approve payment and trigger PDF sending (for both bot and admin panel)"""
     payment = await db.payments.find_one({"id": payment_id}, {"_id": 0})
     if not payment:
         raise HTTPException(status_code=404, detail="To'lov topilmadi")
     
+    # Update payment status
     await db.payments.update_one(
         {"id": payment_id},
         {"$set": {
@@ -223,6 +224,18 @@ async def approve_payment(payment_id: str):
             "processed_at": datetime.now(timezone.utc).isoformat()
         }}
     )
+    
+    # Get resume to send clean PDF
+    resume = await db.resumes.find_one({"id": payment["resume_id"]}, {"_id": 0})
+    if resume:
+        # Return resume info for bot/frontend to send PDF
+        return {
+            "message": "To'lov tasdiqlandi",
+            "payment_id": payment_id,
+            "user_id": payment["user_id"],
+            "resume_id": payment["resume_id"],
+            "resume_data": resume.get("data")
+        }
     
     return {"message": "To'lov tasdiqlandi", "payment_id": payment_id}
 
