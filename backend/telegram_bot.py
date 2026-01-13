@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 # Conversation states
 (FULL_NAME, PHONE, EMAIL, PROFESSION, SKILLS, 
- EXPERIENCE, EDUCATION, LANGUAGES, ADDITIONAL, CONFIRM) = range(10)
+ EXPERIENCE, EDUCATION, LANGUAGES, ADDITIONAL, PHOTO, CONFIRM) = range(11)
 
 # API URL - must be set in production
 API_URL = os.environ.get('BACKEND_URL')
