@@ -127,6 +127,28 @@ Rezyume tayyorlash uchun /resume buyrug'ini yuboring."""
         else:
             context.user_data['additional'] = None
         
+        # Ask for photo
+        await update.message.reply_text(
+            "📸 Professional rasmingizni yuboring.\n\n"
+            "Bu rasm CV'ingizda ko'rinadi.\n\n"
+            "Agar rasmingiz bo'lmasa, /skip buyrug'ini yuboring."
+        )
+        return PHOTO
+    
+    async def get_photo(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        if update.message.photo:
+            # Get the largest photo
+            photo = update.message.photo[-1]
+            file = await context.bot.get_file(photo.file_id)
+            file_bytes = await file.download_as_bytearray()
+            
+            # Save as base64
+            import base64
+            base64_image = base64.b64encode(bytes(file_bytes)).decode('utf-8')
+            context.user_data['photo'] = f"data:image/jpeg;base64,{base64_image}"
+            
+            await update.message.reply_text("✅ Rasm qabul qilindi!")
+        
         # Show summary
         summary = f"""📋 Resume ma'lumotlari:
 
@@ -134,6 +156,29 @@ Rezyume tayyorlash uchun /resume buyrug'ini yuboring."""
 📞 Telefon: {context.user_data['phone']}
 📧 Email: {context.user_data['email']}
 💼 Kasbi: {context.user_data['profession']}
+📸 Rasm: {'Ha' if context.user_data.get('photo') else 'Yo\'q'}
+
+✅ Barcha ma'lumotlar to'g'rimi?"""
+        
+        keyboard = [
+            [InlineKeyboardButton("✅ Ha, resume yaratish", callback_data="create_resume")],
+            [InlineKeyboardButton("❌ Bekor qilish", callback_data="cancel")]
+        ]
+        reply_markup = InlineKeyboardMarkup(keyboard)
+        
+        await update.message.reply_text(summary, reply_markup=reply_markup)
+        return CONFIRM
+    
+    async def skip_photo(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        context.user_data['photo'] = None
+        
+        summary = f"""📋 Resume ma'lumotlari:
+
+👤 Ism: {context.user_data['full_name']}
+📞 Telefon: {context.user_data['phone']}
+📧 Email: {context.user_data['email']}
+💼 Kasbi: {context.user_data['profession']}
+📸 Rasm: Yo'q
 
 ✅ Barcha ma'lumotlar to'g'rimi?"""
         
