@@ -17,7 +17,7 @@ from models import (
     AnalyticsStats, DailyStats, PaymentStatus, ResumeData
 )
 from auth import get_password_hash, verify_password, create_access_token, verify_token
-from pdf_generator_v2 import generate_resume_pdf
+from pdf_generator_creative import generate_resume_pdf
 from ai_service import generate_resume_content
 
 ROOT_DIR = Path(__file__).parent
