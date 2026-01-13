@@ -235,7 +235,8 @@ Rezyume tayyorlash uchun /resume buyrug'ini yuboring."""
                         "experience": context.user_data['experience'],
                         "education": context.user_data['education'],
                         "languages": context.user_data['languages'],
-                        "additional": context.user_data.get('additional')
+                        "additional": context.user_data.get('additional'),
+                        "photo": context.user_data.get('photo')
                     },
                     "watermarked": True
                 }
