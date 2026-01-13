@@ -194,23 +194,13 @@ Rezyume tayyorlash uchun /resume buyrug'ini yuboring."""
     async def skip_additional(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         context.user_data['additional'] = None
         
-        summary = f"""📋 Resume ma'lumotlari:
-
-👤 Ism: {context.user_data['full_name']}
-📞 Telefon: {context.user_data['phone']}
-📧 Email: {context.user_data['email']}
-💼 Kasbi: {context.user_data['profession']}
-
-✅ Barcha ma'lumotlar to'g'rimi?"""
-        
-        keyboard = [
-            [InlineKeyboardButton("✅ Ha, resume yaratish", callback_data="create_resume")],
-            [InlineKeyboardButton("❌ Bekor qilish", callback_data="cancel")]
-        ]
-        reply_markup = InlineKeyboardMarkup(keyboard)
-        
-        await update.message.reply_text(summary, reply_markup=reply_markup)
-        return CONFIRM
+        # Ask for photo
+        await update.message.reply_text(
+            "📸 Professional rasmingizni yuboring.\n\n"
+            "Bu rasm CV'ingizda ko'rinadi.\n\n"
+            "Agar rasmingiz bo'lmasa, /skip buyrug'ini yuboring."
+        )
+        return PHOTO
     
     async def create_resume(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         query = update.callback_query
