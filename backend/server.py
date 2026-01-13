@@ -211,7 +211,7 @@ async def create_payment(payment: PaymentCreate):
 
 @api_router.put("/payments/{payment_id}/approve")
 async def approve_payment(payment_id: str):
-    """Approve payment and trigger PDF sending (for both bot and admin panel)"""
+    """Approve payment and send clean PDF to user"""
     payment = await db.payments.find_one({"id": payment_id}, {"_id": 0})
     if not payment:
         raise HTTPException(status_code=404, detail="To'lov topilmadi")
@@ -225,19 +225,67 @@ async def approve_payment(payment_id: str):
         }}
     )
     
-    # Get resume to send clean PDF
+    # Get resume and user info
     resume = await db.resumes.find_one({"id": payment["resume_id"]}, {"_id": 0})
-    if resume:
-        # Return resume info for bot/frontend to send PDF
-        return {
-            "message": "To'lov tasdiqlandi",
-            "payment_id": payment_id,
-            "user_id": payment["user_id"],
-            "resume_id": payment["resume_id"],
-            "resume_data": resume.get("data")
-        }
+    if not resume:
+        return {"message": "To'lov tasdiqlandi, lekin resume topilmadi", "payment_id": payment_id}
     
-    return {"message": "To'lov tasdiqlandi", "payment_id": payment_id}
+    user_id = payment["user_id"]
+    resume_id = payment["resume_id"]
+    
+    # Try to send PDF via Telegram bot if bot is configured
+    bot_token = os.getenv('BOT_TOKEN')
+    if bot_token:
+        try:
+            import httpx
+            
+            # Get clean PDF
+            pdf_bytes = generate_resume_pdf(resume["data"], add_watermark=False)
+            
+            # Send via Telegram Bot API directly
+            telegram_api_url = f"https://api.telegram.org/bot{bot_token}/sendDocument"
+            
+            files = {
+                'document': ('resume_professional.pdf', pdf_bytes, 'application/pdf')
+            }
+            data = {
+                'chat_id': user_id,
+                'caption': '✅ To\'lovingiz tasdiqlandi!\n\nWatermarksiz professional resume tayyor. E\'tiboringiz uchun rahmat!'
+            }
+            
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                response = await client.post(telegram_api_url, files=files, data=data)
+                
+            if response.status_code == 200:
+                logger.info(f"Clean PDF sent to user {user_id} via Telegram")
+                return {
+                    "message": "To'lov tasdiqlandi va PDF yuborildi",
+                    "payment_id": payment_id,
+                    "pdf_sent": True
+                }
+            else:
+                logger.error(f"Failed to send PDF via Telegram: {response.text}")
+                return {
+                    "message": "To'lov tasdiqlandi, lekin PDF yuborishda xatolik",
+                    "payment_id": payment_id,
+                    "pdf_sent": False,
+                    "error": response.text
+                }
+        except Exception as e:
+            logger.error(f"Error sending PDF via Telegram: {e}")
+            return {
+                "message": "To'lov tasdiqlandi, lekin PDF yuborishda xatolik",
+                "payment_id": payment_id,
+                "pdf_sent": False,
+                "error": str(e)
+            }
+    
+    return {
+        "message": "To'lov tasdiqlandi",
+        "payment_id": payment_id,
+        "user_id": user_id,
+        "resume_id": resume_id
+    }
 
 @api_router.put("/payments/{payment_id}/reject")
 async def reject_payment(payment_id: str):
