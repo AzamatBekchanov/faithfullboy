@@ -150,13 +150,15 @@ Rezyume tayyorlash uchun /resume buyrug'ini yuboring."""
             await update.message.reply_text("✅ Rasm qabul qilindi!")
         
         # Show summary
+        photo_status = 'Ha' if context.user_data.get('photo') else "Yo'q"
+        
         summary = f"""📋 Resume ma'lumotlari:
 
 👤 Ism: {context.user_data['full_name']}
 📞 Telefon: {context.user_data['phone']}
 📧 Email: {context.user_data['email']}
 💼 Kasbi: {context.user_data['profession']}
-📸 Rasm: {'Ha' if context.user_data.get('photo') else 'Yo\'q'}
+📸 Rasm: {photo_status}
 
 ✅ Barcha ma'lumotlar to'g'rimi?"""
         
