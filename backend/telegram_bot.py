@@ -521,6 +521,10 @@ To'lov ID: {payment['id']}""",
                     MessageHandler(filters.TEXT & ~filters.COMMAND, self.get_additional),
                     CommandHandler('skip', self.skip_additional)
                 ],
+                PHOTO: [
+                    MessageHandler(filters.PHOTO, self.get_photo),
+                    CommandHandler('skip', self.skip_photo)
+                ],
                 CONFIRM: [CallbackQueryHandler(self.create_resume)]
             },
             fallbacks=[CommandHandler('start', self.start)]
